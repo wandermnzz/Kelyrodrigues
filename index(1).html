@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d17">
+<title>Lume Tech | Controle de Garantias</title>
+<style>
+:root{--blue:#087bff;--cyan:#00c8ff;--dark:#080d17;--panel:#111a29;--text:#f1f5ff;--muted:#9baac0;--border:#26364e;--green:#25d99a;--red:#ff8795}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--dark);color:var(--text);min-height:100vh}
+header{background:#050910;border-bottom:1px solid var(--border);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.brand img{width:62px;height:62px;object-fit:contain;border-radius:8px}.brand h2{font-size:22px;letter-spacing:1px}.brand h2 span{color:var(--cyan)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+.online{font-size:12px;color:var(--green)}
+.container{max-width:1150px;margin:auto;padding:25px 18px}.welcome{margin-bottom:23px}.welcome h1{font-size:25px;margin-bottom:7px}.welcome p,.muted{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:23px}.stat,.card{background:var(--panel);border:1px solid var(--border);border-radius:13px}.stat{padding:19px}.stat small{color:var(--muted)}.stat h2{font-size:28px;color:var(--cyan);margin-top:9px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.tab,.btn{border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:700}.tab{background:var(--panel);border:1px solid var(--border);color:var(--muted)}.tab.active,.btn-primary{background:var(--blue);color:white}.section{display:none}.section.active{display:block}.card{padding:21px;margin-bottom:18px}.card h3{font-size:17px;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;color:#c7d5e9}input,textarea,select{width:100%;background:#080f1c;color:white;border:1px solid var(--border);border-radius:8px;padding:12px;outline:none;font-size:14px}input:focus,textarea:focus,select:focus{border-color:var(--cyan)}textarea{resize:vertical;min-height:78px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn-secondary{background:#26364e;color:white}.btn-danger{background:#a92d40;color:white}.btn-small{padding:8px 10px;font-size:12px;margin:2px}
+.search{margin-bottom:14px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:13px 11px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}th{color:var(--cyan);background:#0b1422}td{color:#dce6f5}.status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:11px;font-weight:bold}.valid{background:#123c32;color:#35e4a2}.expired{background:#48222a;color:#ff8a99}.empty{text-align:center;padding:25px;color:var(--muted)}
+.notice{padding:12px 14px;border:1px solid #28517b;background:#0b1d31;border-radius:9px;color:#b9dfff;font-size:12px;line-height:1.5;margin-bottom:16px}
+footer{text-align:center;padding:22px;color:#667891;font-size:12px}
+.receipt{display:none}
+.login-wrap{max-width:460px;margin:55px auto;padding:0 14px}.login-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px}.login-card h1{font-size:22px;margin-bottom:8px}.login-card p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:18px}.login-card .field{margin:14px 0}.login-card .btn{width:100%}.hidden{display:none!important}.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.container{padding:19px 12px}.card{padding:15px}.welcome h1{font-size:21px}.brand img{width:52px;height:52px}}
+@media print{body *{visibility:hidden!important}.receipt,.receipt *{visibility:visible!important}.receipt{display:block!important;position:absolute;inset:0;width:100%;padding:35px;color:#111;background:#fff;font-family:Arial}.receipt img{width:100px;height:80px;object-fit:contain}.receipt h1{color:#087bff;margin:12px}.receipt p{margin:11px 0;font-size:14px}.receipt hr{margin:18px 0}.receipt .terms{font-size:12px;line-height:1.5}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="img1.jpg" alt="Logo Lume Tech">
+    <div><h2>LUME <span>TECH</span></h2><small>TECNOLOGIA AO SEU ALCANCE</small></div>
+  </div>
+  <div class="top-actions">
+    <div class="online" id="statusConexao">● AGUARDANDO CONEXÃO</div>
+    <button class="btn btn-secondary hidden" id="sairBtn" type="button">SAIR</button>
+  </div>
+</header>
+
+<section class="login-wrap" id="loginArea">
+  <div class="login-card">
+    <h1>Acesso à Lume Tech</h1>
+    <p>Entre com o e-mail e a senha da conta compartilhada do Firebase. Use a mesma conta nos aparelhos autorizados.</p>
+    <form id="loginForm">
+      <div class="field"><label for="emailLogin">E-mail</label><input id="emailLogin" type="email" autocomplete="username" required placeholder="seuemail@exemplo.com"></div>
+      <div class="field"><label for="senhaLogin">Senha</label><input id="senhaLogin" type="password" autocomplete="current-password" required placeholder="Sua senha"></div>
+      <button class="btn btn-primary" id="entrarBtn" type="submit">ENTRAR</button>
+    </form>
+    <p id="erroLogin" role="alert" style="color:#ff8795;margin-top:14px"></p>
+  </div>
+</section>
+
+<main class="container hidden" id="appArea">
+  <div class="welcome"><h1>Painel de garantias</h1><p>Controle de vendas, clientes e prazos de garantia da Lume Tech.</p></div>
+  <div class="notice"><strong>Sincronização online:</strong> os registros são armazenados no Firebase e atualizados automaticamente nos aparelhos conectados. Evite cadastrar ou editar o mesmo registro simultaneamente em dois aparelhos.</div>
+  <div class="stats">
+    <div class="stat"><small>Total de garantias</small><h2 id="total">0</h2></div>
+    <div class="stat"><small>Garantias vigentes</small><h2 id="vigentes">0</h2></div>
+    <div class="stat"><small>Garantias vencidas</small><h2 id="vencidas">0</h2></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="cadastro">＋ Nova garantia</button>
+    <button class="tab" data-tab="consulta">Consultar registros</button>
+  </div>
+
+  <section class="section active" id="cadastro">
+    <div class="card">
+      <h3 id="formTitulo">Cadastrar garantia</h3>
+      <form id="formGarantia">
+        <input type="hidden" id="registroId">
+        <div class="form-grid">
+          <div class="field"><label for="cliente">Nome do cliente *</label><input id="cliente" required maxlength="100" placeholder="Nome completo"></div>
+          <div class="field"><label for="telefone">Telefone / WhatsApp *</label><input id="telefone" required maxlength="25" placeholder="(79) 99999-9999"></div>
+          <div class="field"><label for="produto">Produto *</label><input id="produto" required maxlength="100" placeholder="Ex.: Samsung Galaxy A15"></div>
+          <div class="field"><label for="imei">IMEI / número de série</label><input id="imei" maxlength="60" placeholder="Digite o IMEI ou serial"></div>
+          <div class="field"><label for="dataVenda">Data da venda *</label><input type="date" id="dataVenda" required></div>
+          <div class="field"><label for="prazo">Prazo da garantia (dias) *</label><input type="number" id="prazo" min="1" max="3650" required placeholder="Ex.: 90"></div>
+          <div class="field full"><label for="observacoes">Observações e condições da garantia</label><textarea id="observacoes" maxlength="1000" placeholder="Condições informadas ao cliente, acessórios entregues, estado do aparelho etc."></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" id="salvarBtn">SALVAR GARANTIA</button>
+          <button class="btn btn-secondary" type="button" id="limparBtn">LIMPAR</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="consulta">
+    <div class="card">
+      <h3>Garantias cadastradas</h3>
+      <input class="search" id="pesquisa" placeholder="Pesquisar cliente, telefone, produto ou IMEI...">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cliente</th><th>Produto</th><th>Venda</th><th>Validade</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="exportarBtn">EXPORTAR DADOS</button>
+        <label class="btn btn-secondary" for="importarArquivo" style="cursor:pointer">IMPORTAR BACKUP</label>
+        <input id="importarArquivo" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="receipt" id="comprovante">
+  <center><img src="img1.jpg" alt="Lume Tech"><h1>LUME TECH</h1><p>TECNOLOGIA AO SEU ALCANCE</p><h2>COMPROVANTE DE GARANTIA</h2></center>
+  <hr>
+  <p><strong>Registro:</strong> <span id="r-id"></span></p>
+  <p><strong>Cliente:</strong> <span id="r-cliente"></span></p>
+  <p><strong>Telefone:</strong> <span id="r-telefone"></span></p>
+  <p><strong>Produto:</strong> <span id="r-produto"></span></p>
+  <p><strong>IMEI / Serial:</strong> <span id="r-imei"></span></p>
+  <p><strong>Data da venda:</strong> <span id="r-venda"></span></p>
+  <p><strong>Prazo:</strong> <span id="r-prazo"></span> dias</p>
+  <p><strong>Válida até:</strong> <span id="r-validade"></span></p>
+  <hr><p><strong>Observações e condições:</strong></p><p id="r-obs"></p>
+  <br><p class="terms">A garantia segue as condições informadas no momento da venda e a legislação aplicável. Guarde este comprovante para consulta.</p>
+  <br><br><center>____________________________________<p>Assinatura / Lume Tech</p><br><p>Obrigado pela preferência!</p></center>
+</div>
+<footer>LUME TECH © <span id="ano"></span> — CONTROLE DE GARANTIAS</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+"use strict";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAfdcEP5gmf6gT6ZslXap9M61X86JKBXto",
+  authDomain: "sitelumetech.firebaseapp.com",
+  databaseURL: "https://sitelumetech-default-rtdb.firebaseio.com",
+  projectId: "sitelumetech",
+  storageBucket: "sitelumetech.firebasestorage.app",
+  messagingSenderId: "772911877915",
+  appId: "1:772911877915:web:65c308b7fad5e4f6ab4dbe"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const CAMINHO = "garantias";
+const STORAGE_KEY = "lume_tech_garantias_v1";
+
+let garantias = [];
+let usuarioAtual = null;
+let pararEscuta = null;
+let dadosCarregados = false;
+
+const $ = id => document.getElementById(id);
+
+function hojeLocal(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function dataValidade(data, dias){
+  const [ano,mes,dia] = data.split("-").map(Number);
+  const d = new Date(ano, mes-1, dia);
+  d.setDate(d.getDate() + Number(dias));
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function formatarData(data){
+  if(!data) return "—";
+  const [a,m,d] = data.split("-");
+  return `${d}/${m}/${a}`;
+}
+function situacao(item){ return hojeLocal() <= item.validade ? "Vigente" : "Vencida"; }
+function escapar(v){
+  return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function normalizarRegistros(obj){
+  if(!obj || typeof obj !== "object") return [];
+  return Object.entries(obj).map(([chave,g])=>g && typeof g === "object" ? {...g,id:g.id || chave} : null).filter(Boolean);
+}
+function setStatus(texto, online=false){
+  $("statusConexao").textContent = "● " + texto;
+  $("statusConexao").style.color = online ? "var(--green)" : "var(--red)";
+}
+function mostrarErroFirebase(erro){
+  console.error(erro);
+  const cod = erro?.code || "";
+  const mensagens = {
+    "auth/invalid-credential":"E-mail ou senha incorretos.",
+    "auth/invalid-email":"O e-mail informado não é válido.",
+    "auth/too-many-requests":"Muitas tentativas. Aguarde um pouco e tente novamente.",
+    "auth/network-request-failed":"Falha de conexão. Verifique a internet.",
+    "PERMISSION_DENIED":"Acesso negado pelas regras do banco. Confira se publicou as regras e se o UID está correto."
+  };
+  return mensagens[cod] || erro?.message || "Ocorreu um erro inesperado.";
+}
+
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  $("erroLogin").textContent = "";
+  $("entrarBtn").disabled = true;
+  $("entrarBtn").textContent = "CONECTANDO...";
+  try{
+    await signInWithEmailAndPassword(auth, $("emailLogin").value.trim(), $("senhaLogin").value);
+  }catch(erro){
+    $("erroLogin").textContent = mostrarErroFirebase(erro);
+  }finally{
+    $("entrarBtn").disabled = false;
+    $("entrarBtn").textContent = "ENTRAR";
+  }
+});
+
+$("sairBtn").addEventListener("click", async ()=>{
+  if(!confirm("Deseja sair do sistema?")) return;
+  try{ await signOut(auth); }catch(erro){ alert(mostrarErroFirebase(erro)); }
+});
+
+onAuthStateChanged(auth, user=>{
+  usuarioAtual = user;
+  if(pararEscuta){ pararEscuta(); pararEscuta = null; }
+  dadosCarregados = false;
+  garantias = [];
+  atualizarTudo();
+  if(user){
+    $("loginArea").classList.add("hidden");
+    $("appArea").classList.remove("hidden");
+    $("sairBtn").classList.remove("hidden");
+    setStatus("CONECTANDO AO BANCO", false);
+    ouvirGarantias();
+  }else{
+    $("loginArea").classList.remove("hidden");
+    $("appArea").classList.add("hidden");
+    $("sairBtn").classList.add("hidden");
+    setStatus("DESConectado", false);
+  }
+});
+
+function ouvirGarantias(){
+  const caminhoRef = ref(db, CAMINHO);
+  pararEscuta = onValue(caminhoRef, async snapshot=>{
+    const remoto = snapshot.val();
+    garantias = normalizarRegistros(remoto);
+    dadosCarregados = true;
+    setStatus("SINCRONIZADO", true);
+    atualizarTudo();
+
+    // Migra os registros antigos deste navegador somente se o banco online estiver vazio.
+    if(!remoto){
+      try{
+        const antigos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if(Array.isArray(antigos) && antigos.length){
+          const pacote = {};
+          antigos.forEach(g=>{
+            if(g && g.id) pacote[String(g.id)] = g;
+          });
+          if(Object.keys(pacote).length){
+            await set(caminhoRef, pacote);
+            localStorage.removeItem(STORAGE_KEY);
+            alert("Registros antigos deste aparelho foram enviados ao banco online.");
+          }
+        }
+      }catch(erro){ console.error("Falha ao migrar dados locais:", erro); }
+    }
+  }, erro=>{
+    setStatus("ERRO DE SINCRONIZAÇÃO", false);
+    alert("Não foi possível acessar as garantias: " + mostrarErroFirebase(erro));
+  });
+}
+
+async function salvarRegistro(item){
+  if(!usuarioAtual) throw new Error("Faça login novamente.");
+  await set(ref(db, `${CAMINHO}/${item.id}`), item);
+}
+async function excluirRegistro(id){
+  if(!usuarioAtual) throw new Error("Faça login novamente.");
+  await remove(ref(db, `${CAMINHO}/${id}`));
+}
+
+function abrirAba(nome){
+  document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===nome));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===nome));
+  renderizar();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>abrirAba(b.dataset.tab)));
+
+function limparFormulario(){
+  $("formGarantia").reset();
+  $("registroId").value="";
+  $("dataVenda").value=hojeLocal();
+  $("formTitulo").textContent="Cadastrar garantia";
+  $("salvarBtn").textContent="SALVAR GARANTIA";
+}
+$("limparBtn").addEventListener("click",limparFormulario);
+
+$("formGarantia").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!dadosCarregados){alert("Aguarde a conexão com o banco de dados.");return;}
+  const idAtual=$("registroId").value;
+  const data=$("dataVenda").value;
+  const prazo=Number($("prazo").value);
+  if(!data || !Number.isInteger(prazo) || prazo<1 || prazo>3650){
+    alert("Informe uma data válida e um prazo entre 1 e 3650 dias.");return;
+  }
+  const item={
+    id:idAtual || (globalThis.crypto?.randomUUID?.() || String(Date.now())),
+    cliente:$("cliente").value.trim(),
+    telefone:$("telefone").value.trim(),
+    produto:$("produto").value.trim(),
+    imei:$("imei").value.trim(),
+    venda:data,prazo,
+    validade:dataValidade(data,prazo),
+    observacoes:$("observacoes").value.trim()
+  };
+  if(!item.cliente || !item.telefone || !item.produto){alert("Preencha os campos obrigatórios.");return;}
+  $("salvarBtn").disabled=true;
+  $("salvarBtn").textContent="SALVANDO...";
+  try{
+    await salvarRegistro(item);
+    limparFormulario();
+    abrirAba("consulta");
+    alert("Garantia salva e sincronizada com sucesso!");
+  }catch(erro){alert("Não foi possível salvar: " + mostrarErroFirebase(erro));}
+  finally{
+    $("salvarBtn").disabled=false;
+    $("salvarBtn").textContent=$("registroId").value ? "SALVAR ALTERAÇÕES" : "SALVAR GARANTIA";
+  }
+});
+
+function renderizar(){
+  const termo=($("pesquisa").value||"").toLocaleLowerCase("pt-BR");
+  const filtradas=garantias.filter(g=>[g.cliente,g.telefone,g.produto,g.imei].join(" ").toLocaleLowerCase("pt-BR").includes(termo));
+  const lista=$("lista");
+  if(!filtradas.length){
+    lista.innerHTML=`<tr><td colspan="6" class="empty">${dadosCarregados?"Nenhuma garantia encontrada.":"Carregando registros..."}</td></tr>`;
+    return;
+  }
+  lista.innerHTML=filtradas.map(g=>{
+    const status=situacao(g);
+    const idSeguro=escapar(g.id);
+    return `<tr>
+      <td>${escapar(g.cliente)}<br><small class="muted">${escapar(g.telefone)}</small></td>
+      <td>${escapar(g.produto)}<br><small class="muted">${escapar(g.imei||"Sem IMEI")}</small></td>
+      <td>${formatarData(g.venda)}</td><td>${formatarData(g.validade)}</td>
+      <td><span class="status ${status==="Vigente"?"valid":"expired"}">${status}</span></td>
+      <td>
+        <button class="btn btn-secondary btn-small" data-acao="comprovante" data-id="${idSeguro}">Comprovante</button>
+        <button class="btn btn-secondary btn-small" data-acao="editar" data-id="${idSeguro}">Editar</button>
+        <button class="btn btn-danger btn-small" data-acao="excluir" data-id="${idSeguro}">Excluir</button>
+      </td></tr>`;
+  }).join("");
+}
+$("lista").addEventListener("click",e=>{
+  const botao=e.target.closest("button[data-acao]");
+  if(!botao)return;
+  const {acao,id}=botao.dataset;
+  if(acao==="comprovante") emitir(id);
+  if(acao==="editar") editar(id);
+  if(acao==="excluir") excluir(id);
+});
+function atualizarTudo(){
+  $("total").textContent=garantias.length;
+  $("vigentes").textContent=garantias.filter(g=>situacao(g)==="Vigente").length;
+  $("vencidas").textContent=garantias.filter(g=>situacao(g)==="Vencida").length;
+  renderizar();
+}
+function editar(id){
+  const g=garantias.find(x=>x.id===id);if(!g)return;
+  abrirAba("cadastro");
+  $("registroId").value=g.id;
+  $("cliente").value=g.cliente||"";
+  $("telefone").value=g.telefone||"";
+  $("produto").value=g.produto||"";
+  $("imei").value=g.imei||"";
+  $("dataVenda").value=g.venda||"";
+  $("prazo").value=g.prazo||"";
+  $("observacoes").value=g.observacoes||"";
+  $("formTitulo").textContent="Editar garantia";
+  $("salvarBtn").textContent="SALVAR ALTERAÇÕES";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function excluir(id){
+  const g=garantias.find(x=>x.id===id);if(!g)return;
+  if(confirm(`Deseja realmente excluir a garantia de ${g.cliente}? Essa ação será sincronizada nos outros aparelhos.`)){
+    try{await excluirRegistro(id);}
+    catch(erro){alert("Não foi possível excluir: "+mostrarErroFirebase(erro));}
+  }
+}
+function emitir(id){
+  const g=garantias.find(x=>x.id===id);if(!g)return;
+  const campos={id:g.id,cliente:g.cliente,telefone:g.telefone,produto:g.produto,imei:g.imei||"Não informado",venda:formatarData(g.venda),prazo:g.prazo,validade:formatarData(g.validade),obs:g.observacoes||"Nenhuma observação."};
+  Object.entries(campos).forEach(([k,v])=>$("r-"+k).textContent=v);
+  window.print();
+}
+$("pesquisa").addEventListener("input",renderizar);
+
+$("exportarBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(garantias,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="backup-lume-tech-garantias.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("importarArquivo").addEventListener("change",async function(){
+  const arquivo=this.files[0];if(!arquivo)return;
+  try{
+    const dados=JSON.parse(await arquivo.text());
+    if(!Array.isArray(dados) || !dados.every(g=>g.id&&g.cliente&&g.produto&&g.venda&&g.validade)){
+      throw new Error("Formato inválido");
+    }
+    if(confirm(`Importar ${dados.length} registros? Os registros atuais de todos os aparelhos serão substituídos.`)){
+      const pacote={};
+      dados.forEach(g=>{pacote[String(g.id)]=g;});
+      await set(ref(db,CAMINHO),pacote);
+      alert("Backup importado e sincronizado!");
+    }
+  }catch(e){alert("Não foi possível importar. Verifique se o arquivo é um backup JSON válido e se você tem conexão.");}
+  this.value="";
+});
+
+$("ano").textContent=new Date().getFullYear();
+$("dataVenda").value=hojeLocal();
+atualizarTudo();
+</script>
+</body>
+</html>
